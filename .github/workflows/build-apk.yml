@@ -1,0 +1,37 @@
+
+name: Build KEN Cinema Camera APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Android project
+        run: |
+          unzip -q KEN_Cinema_Camera_Android_Source.zip -d source
+
+      - name: Build APK
+        run: |
+          cd source/KEN_Cinema_Camera_Android
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KEN-Cinema-Camera-APK
+          path: source/KEN_Cinema_Camera_Android/app/build/outputs/apk/debug/*.apk
